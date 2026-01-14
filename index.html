@@ -4,19 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kiosk Healthy Station</title>
-    <!-- Tailwind Play CDN for immediate development/testing -->
+    <title>Kiosk Hardware Discovery</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        kiosk: {
-                            bg: '#0f172a',
-                            card: '#1e293b',
-                            primary: '#0080ff',
-                        }
+                        kiosk: { bg: '#0b1120', card: '#1e293b', primary: '#38bdf8' }
                     }
                 }
             }
@@ -24,71 +19,65 @@
     </script>
     <style type="text/tailwindcss">
         @layer base {
-            body { @apply bg-kiosk-bg text-slate-50 font-sans h-screen overflow-hidden flex flex-col items-center; }
+            body { @apply bg-kiosk-bg text-slate-200 font-mono h-screen flex flex-col; }
         }
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { @apply bg-slate-900; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { @apply bg-slate-700 rounded-full; }
     </style>
 </head>
 
-<body class="bg-kiosk-bg text-slate-50 font-sans h-screen overflow-hidden flex flex-col items-center">
+<body class="p-6 gap-6">
 
-    <header class="w-full py-8 text-center bg-white/5 backdrop-blur-md border-b border-white/10 shadow-xl">
-        <h1 class="text-4xl font-bold tracking-tight">Smart Health Kiosk</h1>
+    <header class="flex justify-between items-center border-b border-white/10 pb-4">
+        <h1 class="text-2xl font-bold text-kiosk-primary">Hardware Discovery & Debug</h1>
+        <div class="flex gap-4">
+            <button onclick="scanPorts()"
+                class="bg-kiosk-primary hover:bg-sky-400 text-slate-900 px-6 py-2 rounded-lg font-bold transition-all">
+                Scan for Ports
+            </button>
+            <button onclick="clearLogs()"
+                class="border border-white/20 hover:bg-white/5 px-4 py-2 rounded-lg transition-all">
+                Clear Logs
+            </button>
+        </div>
     </header>
 
-    <main class="grid grid-cols-1 md:grid-cols-2 gap-8 p-12 max-w-6xl w-full flex-grow">
-        <!-- Height Card -->
-        <div id="height-card"
-            class="bg-kiosk-card rounded-3xl p-8 shadow-2xl border border-white/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
-            <h2 class="text-kiosk-primary text-xl font-semibold uppercase tracking-wider mb-4">Height</h2>
-            <div class="flex items-baseline gap-2">
-                <span id="height-val" class="text-7xl font-bold">--</span>
-                <span class="text-2xl opacity-60">cm</span>
+    <div class="grid grid-cols-12 gap-6 flex-grow overflow-hidden">
+        <!-- Sidebar: Port List -->
+        <div class="col-span-4 bg-kiosk-card rounded-xl p-4 flex flex-col gap-4 border border-white/5">
+            <h2 class="text-lg font-semibold border-b border-white/5 pb-2">Detected Ports</h2>
+            <div id="port-list" class="flex flex-col gap-2 overflow-y-auto custom-scrollbar flex-grow pr-2 text-sm">
+                <p class="text-slate-500 italic">No ports detected. Click Scan.</p>
             </div>
-            <div id="height-status" class="mt-6 text-sm text-emerald-500 font-medium">Disconnected</div>
+
+            <div class="mt-4 pt-4 border-t border-white/5">
+                <h3 class="text-sm font-semibold opacity-60 mb-2 uppercase tracking-widest">Connect TCP (HL7)</h3>
+                <div class="flex gap-2">
+                    <input id="tcp-host" type="text" placeholder="IP: 127.0.0.1"
+                        class="bg-slate-900 border border-white/10 rounded px-2 py-1 text-xs grow">
+                    <input id="tcp-port" type="number" placeholder="Port"
+                        class="bg-slate-900 border border-white/10 rounded px-2 py-1 text-xs w-16">
+                    <button onclick="connectTCP()"
+                        class="bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold px-3 py-1 rounded text-xs">GO</button>
+                </div>
+            </div>
         </div>
 
-        <!-- Weight Card -->
-        <div id="weight-card"
-            class="bg-kiosk-card rounded-3xl p-8 shadow-2xl border border-white/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
-            <h2 class="text-kiosk-primary text-xl font-semibold uppercase tracking-wider mb-4">Weight</h2>
-            <div class="flex items-baseline gap-2">
-                <span id="weight-val" class="text-7xl font-bold">--</span>
-                <span class="text-2xl opacity-60">kg</span>
+        <!-- Main Content: Raw Data Log -->
+        <div class="col-span-8 bg-slate-950 rounded-xl border border-white/10 flex flex-col overflow-hidden">
+            <div class="bg-white/5 p-3 flex justify-between items-center border-b border-white/10">
+                <span class="text-sm font-bold opacity-60 uppercase tracking-widest">Raw Data Terminal</span>
+                <span id="active-count"
+                    class="text-xs bg-kiosk-primary/20 text-kiosk-primary px-2 py-0.5 rounded-full">0 Active
+                    Connections</span>
             </div>
-            <div id="weight-status" class="mt-6 text-sm text-emerald-500 font-medium">Disconnected</div>
-        </div>
-
-        <!-- BP Card -->
-        <div id="bp-card"
-            class="bg-kiosk-card rounded-3xl p-8 shadow-2xl border border-white/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
-            <h2 class="text-kiosk-primary text-xl font-semibold uppercase tracking-wider mb-4">Blood Pressure</h2>
-            <div class="flex items-center gap-1">
-                <span id="bp-sys" class="text-6xl font-bold">--</span>
-                <span class="text-4xl font-light opacity-40">/</span>
-                <span id="bp-dia" class="text-6xl font-bold">--</span>
+            <div id="terminal-log" class="p-4 overflow-y-auto custom-scrollbar flex-grow text-xs leading-relaxed">
+                <!-- Data lines will appear here -->
+                <div class="text-emerald-500/50 mb-2">/ System ready. Listening for hardware...</div>
             </div>
-            <span class="text-xl opacity-60 mt-2">mmHg</span>
-            <div id="bp-status" class="mt-6 text-sm text-emerald-500 font-medium">Disconnected</div>
         </div>
-
-        <!-- Heart Rate Card -->
-        <div id="heart-card"
-            class="bg-kiosk-card rounded-3xl p-8 shadow-2xl border border-white/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
-            <h2 class="text-kiosk-primary text-xl font-semibold uppercase tracking-wider mb-4">Heart Rate</h2>
-            <div class="flex items-baseline gap-2">
-                <span id="hr-val" class="text-7xl font-bold">--</span>
-                <span class="text-2xl opacity-60">bpm</span>
-            </div>
-            <div id="hr-status" class="mt-6 text-sm text-emerald-500 font-medium">Disconnected</div>
-        </div>
-    </main>
-
-    <footer class="mb-12">
-        <button onclick="startConnection()"
-            class="bg-kiosk-primary hover:bg-blue-600 text-white font-bold py-4 px-12 rounded-full text-xl shadow-[0_0_30px_rgba(0,128,255,0.4)] transition-all hover:shadow-[0_0_45px_rgba(0,128,255,0.6)] active:scale-95">
-            Initialise Health Station
-        </button>
-    </footer>
+    </div>
 
     <script src="renderer.js"></script>
 </body>

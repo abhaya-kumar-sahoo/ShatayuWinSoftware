@@ -5,10 +5,18 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dev": "electron .",
-    "build:css": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch"
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "dist": "electron-builder",
+    "publish": "electron-builder --win",
+    "build-for-release": "electron-builder --publish=never",
+    "draft-release": "electron-builder --publish=onTagOrDraft",
+    "clean": "rm -rf dist",
+    "prebuild": "npm run clean",
+    "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {
+    "hl7parser": "^1.0.1",
     "hl7v2": "^1.7.0",
     "serialport": "^12.0.0"
   },

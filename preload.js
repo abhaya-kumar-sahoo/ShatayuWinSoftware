@@ -1,31 +1,23 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
-    /**
-     * Connect to a sensor or device
-     * @param {string} id - Identifier (e.g., 'weight-sensor')
-     * @param {'serial'|'tcp'} type - Connection type
-     * @param {object} config - Configuration object
-     */
+    // Port Discovery
+    listPorts: () => ipcRenderer.invoke('list-ports'),
+
+    // Connection
     connect: (id, type, config) => ipcRenderer.send('connect-sensor', { id, type, config }),
+    disconnectAll: () => ipcRenderer.send('disconnect-all'),
 
-    /**
-     * Listen for sensor updates (Serial)
-     * @param {Function} callback - (event, { sensorId, data })
-     */
+    // Listeners
     onSensorUpdate: (callback) => ipcRenderer.on('sensor-update', callback),
-
-    /**
-     * Listen for medical device updates (HL7)
-     * @param {Function} callback - (event, { deviceId, parsed })
-     */
     onDeviceUpdate: (callback) => ipcRenderer.on('device-update', callback),
+    onRawData: (callback) => ipcRenderer.on('raw-data-update', callback),
+    onStatusUpdate: (callback) => ipcRenderer.on('connection-status-update', callback),
 
-    /**
-     * Remove all listeners
-     */
     removeAllListeners: () => {
         ipcRenderer.removeAllListeners('sensor-update');
         ipcRenderer.removeAllListeners('device-update');
+        ipcRenderer.removeAllListeners('raw-data-update');
+        ipcRenderer.removeAllListeners('connection-status-update');
     }
 });
