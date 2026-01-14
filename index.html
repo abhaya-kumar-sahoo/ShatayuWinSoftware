@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiosk Healthy Station</title>
+    <!-- Tailwind Play CDN for immediate development/testing -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        kiosk: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            primary: '#0080ff',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer base {
+            body { @apply bg-kiosk-bg text-slate-50 font-sans h-screen overflow-hidden flex flex-col items-center; }
+        }
+    </style>
+</head>
+
+<body class="bg-kiosk-bg text-slate-50 font-sans h-screen overflow-hidden flex flex-col items-center">
+
+    <header class="w-full py-8 text-center bg-white/5 backdrop-blur-md border-b border-white/10 shadow-xl">
+        <h1 class="text-4xl font-bold tracking-tight">Smart Health Kiosk</h1>
+    </header>
+
+    <main class="grid grid-cols-1 md:grid-cols-2 gap-8 p-12 max-w-6xl w-full flex-grow">
+        <!-- Height Card -->
+        <div id="height-card"
+            class="bg-kiosk-card rounded-3xl p-8 shadow-2xl border border-white/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
+            <h2 class="text-kiosk-primary text-xl font-semibold uppercase tracking-wider mb-4">Height</h2>
+            <div class="flex items-baseline gap-2">
+                <span id="height-val" class="text-7xl font-bold">--</span>
+                <span class="text-2xl opacity-60">cm</span>
+            </div>
+            <div id="height-status" class="mt-6 text-sm text-emerald-500 font-medium">Disconnected</div>
+        </div>
+
+        <!-- Weight Card -->
+        <div id="weight-card"
+            class="bg-kiosk-card rounded-3xl p-8 shadow-2xl border border-white/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
+            <h2 class="text-kiosk-primary text-xl font-semibold uppercase tracking-wider mb-4">Weight</h2>
+            <div class="flex items-baseline gap-2">
+                <span id="weight-val" class="text-7xl font-bold">--</span>
+                <span class="text-2xl opacity-60">kg</span>
+            </div>
+            <div id="weight-status" class="mt-6 text-sm text-emerald-500 font-medium">Disconnected</div>
+        </div>
+
+        <!-- BP Card -->
+        <div id="bp-card"
+            class="bg-kiosk-card rounded-3xl p-8 shadow-2xl border border-white/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
+            <h2 class="text-kiosk-primary text-xl font-semibold uppercase tracking-wider mb-4">Blood Pressure</h2>
+            <div class="flex items-center gap-1">
+                <span id="bp-sys" class="text-6xl font-bold">--</span>
+                <span class="text-4xl font-light opacity-40">/</span>
+                <span id="bp-dia" class="text-6xl font-bold">--</span>
+            </div>
+            <span class="text-xl opacity-60 mt-2">mmHg</span>
+            <div id="bp-status" class="mt-6 text-sm text-emerald-500 font-medium">Disconnected</div>
+        </div>
+
+        <!-- Heart Rate Card -->
+        <div id="heart-card"
+            class="bg-kiosk-card rounded-3xl p-8 shadow-2xl border border-white/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
+            <h2 class="text-kiosk-primary text-xl font-semibold uppercase tracking-wider mb-4">Heart Rate</h2>
+            <div class="flex items-baseline gap-2">
+                <span id="hr-val" class="text-7xl font-bold">--</span>
+                <span class="text-2xl opacity-60">bpm</span>
+            </div>
+            <div id="hr-status" class="mt-6 text-sm text-emerald-500 font-medium">Disconnected</div>
+        </div>
+    </main>
+
+    <footer class="mb-12">
+        <button onclick="startConnection()"
+            class="bg-kiosk-primary hover:bg-blue-600 text-white font-bold py-4 px-12 rounded-full text-xl shadow-[0_0_30px_rgba(0,128,255,0.4)] transition-all hover:shadow-[0_0_45px_rgba(0,128,255,0.6)] active:scale-95">
+            Initialise Health Station
+        </button>
+    </footer>
+
+    <script src="renderer.js"></script>
+</body>
+
+</html>
